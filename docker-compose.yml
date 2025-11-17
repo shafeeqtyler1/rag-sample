@@ -1,18 +1,91 @@
+version: '3.8'
+
 services:
+  # Weaviate Vector Database
   weaviate:
+    container_name: mcp-weaviate
     image: cr.weaviate.io/semitechnologies/weaviate:1.32.2
+    restart: unless-stopped
     ports:
       - "8080:8080"
       - "50051:50051"
     volumes:
       - weaviate_data:/var/lib/weaviate
     environment:
-      ENABLE_MODULES: text2vec-model2vec
-      MODEL2VEC_INFERENCE_API: http://text2vec-model2vec:8080
+      QUERY_DEFAULTS_LIMIT: 25
+      AUTHENTICATION_ANONYMOUS_ACCESS_ENABLED: 'true'
+      PERSISTENCE_DATA_PATH: '/var/lib/weaviate'
+      DEFAULT_VECTORIZER_MODULE: 'text2vec-model2vec'
+      ENABLE_MODULES: 'text2vec-model2vec'
+      MODEL2VEC_INFERENCE_API: 'http://text2vec-model2vec:8080'
+      CLUSTER_HOSTNAME: 'node1'
+    networks:
+      - mcp-network
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8080/v1/.well-known/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
 
-  # A lightweight embedding model that will generate vectors from objects during import
+  # Text2Vec Model (Embedding Model)
   text2vec-model2vec:
+    container_name: mcp-embeddings
     image: cr.weaviate.io/semitechnologies/model2vec-inference:minishlab-potion-base-32M
-    
+    restart: unless-stopped
+    networks:
+      - mcp-network
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:8080/.well-known/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  # FastAPI MCP Server
+  mcp-server:
+    container_name: mcp-fastapi
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      # Weaviate connection (use service name for internal networking)
+      WEAVIATE_URL: http://weaviate:8080
+      WEAVIATE_APIKEY: ${WEAVIATE_APIKEY:-}
+
+      # OpenRouter configuration (REQUIRED)
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-openai/gpt-4o-mini}
+
+      # Retrieval settings
+      RETRIEVE_K: ${RETRIEVE_K:-3}
+    depends_on:
+      weaviate:
+        condition: service_healthy
+      text2vec-model2vec:
+        condition: service_healthy
+    networks:
+      - mcp-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/docs"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    volumes:
+      # Mount source code for development (hot reload)
+      - ./mcp.py:/app/mcp.py
+      - ./main.py:/app/main.py
+      - ./sample.py:/app/sample.py
+
+networks:
+  mcp-network:
+    driver: bridge
+    name: mcp-network
+
 volumes:
   weaviate_data:
+    name: mcp-weaviate-data
