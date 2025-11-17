@@ -1,0 +1,124 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d",
+		"name": "MCP RAG Server API (Vector + RAG)",
+		"description": "Complete API collection demonstrating both Vector Search and RAG capabilities",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Vector Search (No LLM)",
+			"description": "Pure semantic search endpoints - fast, cheap, returns raw data with similarity scores",
+			"item": [
+				{
+					"name": "Vector Search - Failed Payments",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"Show me unsuccessful or failed transactions\",\n  \"top_k\": 5\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/vector-search",
+							"host": ["{{baseUrl}}"],
+							"path": ["vector-search"]
+						}
+					}
+				},
+				{
+					"name": "Vector Search - Customer Specific",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"payment activity\",\n  \"customer_id\": \"CUST-1001\",\n  \"top_k\": 5\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/vector-search",
+							"host": ["{{baseUrl}}"],
+							"path": ["vector-search"]
+						}
+					}
+				},
+				{
+					"name": "Vector Search - High Value",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"large payments over five thousand\",\n  \"top_k\": 5\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/vector-search",
+							"host": ["{{baseUrl}}"],
+							"path": ["vector-search"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "RAG (Vector + LLM)",
+			"description": "RAG endpoints - semantic search + AI generation for natural language answers",
+			"item": [
+				{
+					"name": "RAG - Customer Payment History",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"What payments did John Mathew make?\",\n  \"customer_id\": \"CUST-1001\",\n  \"top_k\": 5\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/query",
+							"host": ["{{baseUrl}}"],
+							"path": ["query"]
+						}
+					}
+				},
+				{
+					"name": "RAG - Failed Payments Analysis",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"Which payments failed and why?\",\n  \"top_k\": 5\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/query",
+							"host": ["{{baseUrl}}"],
+							"path": ["query"]
+						}
+					}
+				},
+				{
+					"name": "RAG - KYC Compliance",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"Show me customers with verified KYC status\",\n  \"top_k\": 10\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/query",
+							"host": ["{{baseUrl}}"],
+							"path": ["query"]
+						}
+					}
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8000"
+		}
+	]
+}

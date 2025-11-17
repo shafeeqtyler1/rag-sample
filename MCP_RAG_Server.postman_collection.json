@@ -1,0 +1,447 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-e5f6-4a5b-8c9d-0e1f2a3b4c5d",
+		"name": "MCP RAG Server API",
+		"description": "API collection for MCP RAG Server - Weaviate vector database with OpenRouter LLM integration for fintech customer data",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "12345678"
+	},
+	"item": [
+		{
+			"name": "Ingest",
+			"item": [
+				{
+					"name": "Ingest Single Customer",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "[\n  {\n    \"customer_id\": \"CUST-1001\",\n    \"name\": \"John Mathew\",\n    \"payment_type\": \"ACH Debit\",\n    \"payment_amount\": 250.00,\n    \"payment_description\": \"Utility bill payment\",\n    \"payment_status\": \"Completed\",\n    \"metadata\": {\n      \"kyc_status\": \"Verified\",\n      \"kyc_date\": \"2025-01-10\",\n      \"login_ip\": \"172.16.10.45\",\n      \"login_device\": \"Chrome - Windows\",\n      \"login_status\": \"Success\"\n    }\n  }\n]"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/ingest",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ingest"
+							]
+						},
+						"description": "Insert a single customer document with payment and KYC information"
+					},
+					"response": []
+				},
+				{
+					"name": "Ingest Multiple Customers",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "[\n  {\n    \"customer_id\": \"CUST-1001\",\n    \"name\": \"John Mathew\",\n    \"payment_type\": \"ACH Debit\",\n    \"payment_amount\": 250.00,\n    \"payment_description\": \"Utility bill payment\",\n    \"payment_status\": \"Completed\",\n    \"metadata\": {\n      \"kyc_status\": \"Verified\",\n      \"kyc_date\": \"2025-01-10\",\n      \"login_ip\": \"172.16.10.45\",\n      \"login_device\": \"Chrome - Windows\",\n      \"login_status\": \"Success\"\n    }\n  },\n  {\n    \"customer_id\": \"CUST-2001\",\n    \"business_id\": \"BUS-5001\",\n    \"name\": \"BrightWave Technologies LLC\",\n    \"payment_type\": \"Virtual Card\",\n    \"payment_amount\": 8950.50,\n    \"payment_description\": \"AWS Cloud Services\",\n    \"payment_status\": \"Completed\",\n    \"metadata\": {\n      \"kyc_status\": \"KYB Verified\",\n      \"kyc_date\": \"2025-02-04\"\n    }\n  },\n  {\n    \"customer_id\": \"CUST-1001\",\n    \"name\": \"John Mathew\",\n    \"payment_type\": \"Wire Transfer\",\n    \"payment_amount\": 1200.00,\n    \"payment_description\": \"Vendor Payment\",\n    \"payment_status\": \"Pending\",\n    \"metadata\": {\n      \"kyc_status\": \"Verified\",\n      \"kyc_date\": \"2025-01-10\",\n      \"login_ip\": \"172.16.10.45\",\n      \"login_device\": \"Chrome - Windows\",\n      \"login_status\": \"Failed\"\n    }\n  },\n  {\n    \"customer_id\": \"CUST-3001\",\n    \"name\": \"Sarah Johnson\",\n    \"payment_type\": \"ACH Credit\",\n    \"payment_amount\": 5000.00,\n    \"payment_description\": \"Investment deposit\",\n    \"payment_status\": \"Completed\",\n    \"metadata\": {\n      \"kyc_status\": \"Verified\",\n      \"kyc_date\": \"2025-01-20\",\n      \"login_ip\": \"192.168.1.100\",\n      \"login_device\": \"Safari - MacOS\",\n      \"login_status\": \"Success\"\n    }\n  },\n  {\n    \"customer_id\": \"CUST-4001\",\n    \"name\": \"David Lee\",\n    \"payment_type\": \"Virtual Card\",\n    \"payment_amount\": 750.00,\n    \"payment_description\": \"Office supplies\",\n    \"payment_status\": \"Failed\",\n    \"metadata\": {\n      \"kyc_status\": \"Pending\",\n      \"kyc_date\": \"2025-02-10\",\n      \"login_ip\": \"10.0.0.50\",\n      \"login_device\": \"Firefox - Linux\",\n      \"login_status\": \"Success\"\n    }\n  }\n]"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/ingest",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ingest"
+							]
+						},
+						"description": "Bulk insert multiple customer documents with various payment types and statuses"
+					},
+					"response": []
+				},
+				{
+					"name": "Ingest Business Customer",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "[\n  {\n    \"customer_id\": \"CUST-2001\",\n    \"business_id\": \"BUS-5001\",\n    \"name\": \"BrightWave Technologies LLC\",\n    \"payment_type\": \"Virtual Card\",\n    \"payment_amount\": 8950.50,\n    \"payment_description\": \"AWS Cloud Services\",\n    \"payment_status\": \"Completed\",\n    \"content\": {\n      \"beneficial_owners\": [\n        {\"name\": \"Sarah Johnson\", \"ownership\": \"60%\"},\n        {\"name\": \"David Lee\", \"ownership\": \"40%\"}\n      ],\n      \"business_type\": \"Software Services\",\n      \"country\": \"US\"\n    },\n    \"metadata\": {\n      \"kyc_status\": \"KYB Verified\",\n      \"kyc_date\": \"2025-02-04\"\n    }\n  }\n]"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/ingest",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ingest"
+							]
+						},
+						"description": "Insert a business customer with KYB information and beneficial owners"
+					},
+					"response": []
+				}
+			],
+			"description": "Endpoints for ingesting customer documents into the vector database"
+		},
+		{
+			"name": "Query",
+			"item": [
+				{
+					"name": "Query Customer Payment History",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"What payments did John Mathew make?\",\n  \"customer_id\": \"CUST-1001\",\n  \"top_k\": 5\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/query",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"query"
+							]
+						},
+						"description": "Query payment history for a specific customer using customer_id filter"
+					},
+					"response": []
+				},
+				{
+					"name": "Query All Virtual Card Payments",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"Show me all virtual card payments\",\n  \"top_k\": 10\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/query",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"query"
+							]
+						},
+						"description": "Semantic search for all virtual card payment transactions"
+					},
+					"response": []
+				},
+				{
+					"name": "Query Failed Logins",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"Show me customers with failed login attempts\",\n  \"top_k\": 10\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/query",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"query"
+							]
+						},
+						"description": "Find customers who had failed login attempts"
+					},
+					"response": []
+				},
+				{
+					"name": "Query Pending Payments",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"What payments are currently pending?\",\n  \"top_k\": 5\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/query",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"query"
+							]
+						},
+						"description": "Find all pending payment transactions"
+					},
+					"response": []
+				},
+				{
+					"name": "Query Verified KYC Customers",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"Show me customers with verified KYC status\",\n  \"top_k\": 10\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/query",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"query"
+							]
+						},
+						"description": "Find all customers with verified KYC status"
+					},
+					"response": []
+				},
+				{
+					"name": "Query High Value Transactions",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"Show me payments over $5000\",\n  \"top_k\": 10\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/query",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"query"
+							]
+						},
+						"description": "Find high-value transactions above $5000"
+					},
+					"response": []
+				},
+				{
+					"name": "Query Failed Payments",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"Which payments failed?\",\n  \"top_k\": 10\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/query",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"query"
+							]
+						},
+						"description": "Find all failed payment transactions"
+					},
+					"response": []
+				},
+				{
+					"name": "Query ACH Payments",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"Show me all ACH payments\",\n  \"top_k\": 10\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/query",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"query"
+							]
+						},
+						"description": "Find all ACH payment transactions"
+					},
+					"response": []
+				},
+				{
+					"name": "Query Customer Login Info",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"What was John Mathew's last login information?\",\n  \"customer_id\": \"CUST-1001\",\n  \"top_k\": 3\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/query",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"query"
+							]
+						},
+						"description": "Query login information for a specific customer"
+					},
+					"response": []
+				},
+				{
+					"name": "Query Business Customers",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"Show me business customers with KYB verification\",\n  \"top_k\": 5\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/query",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"query"
+							]
+						},
+						"description": "Find business customers with KYB verification status"
+					},
+					"response": []
+				},
+				{
+					"name": "Query Default (Top 3)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"query\": \"What payment activity do we have?\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/query",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"query"
+							]
+						},
+						"description": "Query with default top_k (3) - general payment activity overview"
+					},
+					"response": []
+				}
+			],
+			"description": "RAG query endpoints for semantic search and AI-generated answers"
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8000",
+			"type": "string"
+		},
+		{
+			"key": "openrouter_api_key",
+			"value": "your-openrouter-api-key-here",
+			"type": "string"
+		}
+	]
+}
